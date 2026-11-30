@@ -95,7 +95,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS, STORAGE & BRAND STANDARDS (2026 A M KING TOOLBOX + APEX)
+    // 1. CONSTANTS, STORAGE & BRAND STANDARDS (2023 A M KING TOOLBOX + APEX)
     // =========================================================================
     const STORAGE_KEY = "fastsigns_catalog_portal_github_v1";
     const FASTSIGNS_DISPATCH_EMAIL = "hannah.ewing@fastsigns.com";
@@ -137,6 +137,7 @@
     };
 
     const DEFAULT_STATE = {
+      catalogVersion: 2,
       activeUserId: null, // Starts logged out so external visitors hit the Sign-In gate
       activeCatalogId: null,
       catalogViewMode: "cards", // 'cards' | 'spread'
@@ -246,7 +247,7 @@
         {
           id: "cat-amking",
           name: "A M King",
-          tagline: "2026 Marketing, Communications & Sales Toolbox • Sign Shop Standards (Pages 54–67)",
+          tagline: "2023 Marketing, Communications & Sales Toolbox • Signage Standards (Pages 58–67)",
           industry: "Integrated Design-Build • Food Processing & Cold Storage",
           accentColor: "#B6A999",
           secondaryColor: "#000000",
@@ -258,10 +259,10 @@
               id: "pkg-amk-mobilization",
               name: "New Jobsite Mobilization Package (Full Site)",
               tagline: "Complete exterior branding, site directionals & OSHA safety boards for active Design-Build jobsites",
-              description: "Pre-selected mobilization kit per Page 65 of the 2026 A M King Brand Standards. Customize sizes, substrates, and directional presets before submitting for Sarah Smith's approval.",
+              description: "Pre-selected mobilization kit built from the 2023 A M King Toolbox signage standards (Pages 58–67). Customize sizes, substrates, and directional presets before submitting for Sarah Smith's approval.",
               discountPct: 10,
               items: [
-                { signId: "amk-p55", qty: 2, size: "4'x8'", substrate: "6mm Sign Bond", customText: "100% Employee-Owned | Design. Build. Better." },
+                { signId: "amk-p55", qty: 2, size: "4'x8'", substrate: "6mm Sign Bond", customText: "Standard horizontal layout (white background)" },
                 { signId: "amk-p57", qty: 4, size: "3'x2'", substrate: "6mm Sign Bond", customText: "Presets A, C, D, M (Traffic, Entrance, AMK Parking, 5 MPH)" },
                 { signId: "amk-p63", qty: 1, size: "4'x8'", substrate: "6mm Sign Bond", customText: "English & Spanish Jobsite Rules Pair" },
                 { signId: "amk-p65", qty: 1, size: "1.5\" Circle (250 ct)", substrate: "Exterior Vinyl Decal", customText: "Jobsite Name, City, State + #001-#250" }
@@ -271,7 +272,7 @@
               id: "pkg-amk-safety",
               name: "OSHA Safety & Orientation Compliance Bundle",
               tagline: "High-visibility safety boards, hard hat orientation decals & surveyor vests",
-              description: "Turnkey safety compliance pack covering Pages 61–66 of the 2026 Toolbox.",
+              description: "Turnkey safety compliance pack covering Pages 64–67 of the 2023 Toolbox.",
               discountPct: 8,
               items: [
                 { signId: "amk-p61", qty: 4, size: "36\"x24\"", substrate: "3mm Sign Bond", customText: "Presets A, B, D, G (Caution, Danger, First Aid, AED)" },
@@ -284,11 +285,11 @@
           signs: [
             {
               id: "amk-p55",
-              sku: "AMK-P55-HZ",
-              pageRef: "Page 55",
+              sku: "AMK-P58-HZ",
+              pageRef: "Page 58",
               category: "Jobsite Signs",
               name: "4'x8' & 2'x4' Horizontal Jobsite Sign",
-              description: "2026 horizontal jobsite identity sign featuring interlocking A M King signature, '100% Employee-Owned | Design. Build. Better. | amkinggroup.com', and diagonal service bar.",
+              description: "Horizontal jobsite identity sign with the interlocking A M King signature, service list (Design, Construction, Facility Services, Property Consulting) and www.amkinggroup.com, in white-background and black-background layouts.",
               artType: "amk-p55",
               customImage: "",
               sizes: ["2'x4'", "4'x8' (White Background)", "4'x8' (Black Background)"],
@@ -308,12 +309,12 @@
                 { name: "Install Kit", price: 25 }
               ],
               allowCustomText: false,
-              fabricationNotes: "Page 55: Use 6mm Sign Bond for 4'x8' exterior jobsite signs. Specify wind-slits if ordering 14 oz. vinyl banner."
+              fabricationNotes: "Page 58: Use 6mm Sign Bond for 4'x8' exterior jobsite signs. Specify wind-slits if ordering 14 oz. vinyl banner."
             },
             {
               id: "amk-p56",
-              sku: "AMK-P56-VT",
-              pageRef: "Page 56",
+              sku: "AMK-P59-VT",
+              pageRef: "Page 59",
               category: "Jobsite Signs",
               name: "4'x8' & 2'x4' Vertical Jobsite Sign",
               description: "Vertical split-panel jobsite sign with top white A M King signature block and bottom solid black service stack (Design, Construction, Facility Services, Property Consulting).",
@@ -336,15 +337,15 @@
                 { name: "Install Kit", price: 25 }
               ],
               allowCustomText: false,
-              fabricationNotes: "Page 56: Vertical layout for narrow gate columns or vertical structural mounting."
+              fabricationNotes: "Page 59: Vertical layout for narrow gate columns or vertical structural mounting."
             },
             {
               id: "amk-p57",
-              sku: "AMK-P57-DIR",
-              pageRef: "Page 57",
+              sku: "AMK-P60-DIR",
+              pageRef: "Page 60",
               category: "Directional Signs",
               name: "Standard Directional Signs (Presets A–M)",
-              description: "Standardized site traffic & parking signs (A: Construction Traffic Left, B: Right, C: Construction Entrance, D/E: Parking for A M King Only, F/G: No Traffic, H: Main Entrance, I–K: Subcontractor Parking, L: Field Office, M: Speed Limit 5 MPH).",
+              description: "Standardized site traffic & parking signs (A: Construction Traffic (Left Arrow), B: Construction Traffic (Right Arrow), C: Construction Entrance, D: Parking for A M King Only, E: Parking for A M King Only (Arrows Both Ways), F: No Construction Traffic, G: No Through Traffic, H: Main Entrance, I–K: Subcontractor Parking, L: Field Office, M: Speed Limit 5 MPH).",
               artType: "amk-p57",
               customImage: "",
               sizes: ["3'x2'", "14\"x20\""],
@@ -361,12 +362,12 @@
               ],
               allowCustomText: true,
               defaultCustomText: "Preset A - Construction Traffic (Left Arrow)",
-              fabricationNotes: "Page 57: Specify Preset Letter (A through M) in custom copy field. Emerald/Black footer bar with reversed white A M King logo."
+              fabricationNotes: "Page 60: Specify Preset Letter (A through M) in custom copy field. Emerald/Black footer bar with reversed white A M King logo."
             },
             {
               id: "amk-p58",
-              sku: "AMK-P58-NDIR",
-              pageRef: "Page 58",
+              sku: "AMK-P61-NDIR",
+              pageRef: "Page 61",
               category: "Directional Signs",
               name: "Preset N — Custom Directional Sign",
               description: "Custom directional sign formatted in Franklin Gothic Medium, ALL CAPS, maximum legible type size with bottom A M King service bar.",
@@ -388,12 +389,12 @@
               ],
               allowCustomText: true,
               defaultCustomText: "DELIVERY TRUCKS REPORT TO NORTH GATE",
-              fabricationNotes: "Page 58: Franklin Gothic Medium, ALL CAPS, large type size as you can go."
+              fabricationNotes: "Page 61: Franklin Gothic Medium, ALL CAPS, large type size as you can go."
             },
             {
               id: "amk-p59",
-              sku: "AMK-P59-CUST",
-              pageRef: "Page 59",
+              sku: "AMK-P62-CUST",
+              pageRef: "Page 62",
               category: "Custom Development Signs",
               name: "4'x8' Custom Project Rendering ('Coming Soon')",
               description: "4'x8' architectural rendering project board featuring 'COMING SOON' headline, project title, partner logos, and A M King Sandstone/Black footer block.",
@@ -411,12 +412,12 @@
               ],
               allowCustomText: true,
               defaultCustomText: "Project Name + Partner Logos (Send artwork via Sarah Smith)",
-              fabricationNotes: "Page 59: All new custom rendering layouts must be approved by Sarah Smith (sarahs@amkinggroup.com)."
+              fabricationNotes: "Page 62: All new custom rendering layouts must be approved by Sarah Smith (sarahs@amkinggroup.com)."
             },
             {
               id: "amk-p60",
-              sku: "AMK-P60-TARP",
-              pageRef: "Page 60",
+              sku: "AMK-P63-TARP",
+              pageRef: "Page 63",
               category: "Perimeter Tarps",
               name: "10'x12' Heavy-Duty Perimeter Fence Tarp",
               description: "18 oz. heavy-duty black banner material with 100% black graphics, webbing sewn into hems, grommets every 24\" on all sides, single-sided. Centered 59\"x80\" reversed white A M King logo.",
@@ -428,15 +429,15 @@
               ],
               addOns: [],
               allowCustomText: false,
-              fabricationNotes: "Page 60: $554 flat rate. Grommets every 24\" on all four sides with sewn perimeter webbing."
+              fabricationNotes: "Page 63: $554 flat rate. Grommets every 24\" on all four sides with sewn perimeter webbing."
             },
             {
               id: "amk-p61",
-              sku: "AMK-P61-OSHA",
-              pageRef: "Page 61",
+              sku: "AMK-P64-OSHA",
+              pageRef: "Page 64",
               category: "Safety Signs",
               name: "OSHA Header Safety Signs (Presets A–H)",
-              description: "Standardized OSHA safety headers (A: Caution Authorized Personnel Only, B: Danger No Smoking, C: Notice Gate Locked, D: Think Safety First, E: Warning Construction Area, F: Safety First Aid Kit Inside, G/H: AED Inside).",
+              description: "Standardized OSHA safety headers (A: Caution Authorized Personnel Only, B: Danger No Smoking, C: Notice Gate Must Be Kept Locked, D: Think Safety First, E: Safety First First Aid Kit, F: Warning Construction Area, G: AED Inside (Horizontal), H: AED Inside (Vertical)).",
               artType: "amk-p61",
               customImage: "",
               sizes: ["36\"x24\"", "20\"x14\"", "14\"x10\""],
@@ -450,15 +451,15 @@
               ],
               allowCustomText: true,
               defaultCustomText: "Preset A - CAUTION: Authorized Personnel Only (English & Spanish)",
-              fabricationNotes: "Page 61: Please specify English and Spanish as required."
+              fabricationNotes: "Page 64: Please specify English and Spanish as required."
             },
             {
               id: "amk-p62",
-              sku: "AMK-P62-ISAF",
-              pageRef: "Page 62",
+              sku: "AMK-P65-ISAF",
+              pageRef: "Page 65",
               category: "Safety Signs",
               name: "Preset I — Custom Safety Message Sign",
-              description: "Large-format custom safety sign with black/sandstone diagonal A M King header and Franklin Gothic Demi ALL CAPS safety message.",
+              description: "Custom safety sign with orange SAFETY header bar and A M King logo corner - your own safety message in Franklin Gothic Demi, ALL CAPS, large type size.",
               artType: "amk-p62",
               customImage: "",
               sizes: ["2'x4'", "4'x8'"],
@@ -478,15 +479,15 @@
               ],
               allowCustomText: true,
               defaultCustomText: "PPE REQUIRED BEYOND THIS POINT — HARD HATS & SAFETY GLASSES",
-              fabricationNotes: "Page 62: Franklin Gothic Demi, ALL CAPS, large type size."
+              fabricationNotes: "Page 65: Franklin Gothic Demi, ALL CAPS, large type size."
             },
             {
               id: "amk-p63",
-              sku: "AMK-P63-RULE",
-              pageRef: "Page 63",
+              sku: "AMK-P66-RULE",
+              pageRef: "Page 66",
               category: "Safety Signs",
               name: "Jobsite Safety Rules Board (14-Point)",
-              description: "Comprehensive 14-point Jobsite Rules board with Orange PMS 151 header bar, reversed white Franklin Gothic bold heading, and full PPE/fall protection/5 MPH directives. Available in English and Spanish.",
+              description: "Comprehensive 14-point Jobsite Rules board with orange header bar, reversed white Franklin Gothic bold heading, and full PPE/fall protection/5 MPH directives. Available in English and Spanish.",
               artType: "amk-p63",
               customImage: "",
               sizes: ["2'x4' (English)", "2'x4' (Spanish)", "4'x8' (English)", "4'x8' (Spanish)"],
@@ -507,12 +508,12 @@
                 { name: "Install Kit", price: 25 }
               ],
               allowCustomText: false,
-              fabricationNotes: "Page 63: Heading in Franklin Gothic Bold ALL CAPS reversed white inside Orange PMS 151 bar."
+              fabricationNotes: "Page 66: Heading in Franklin Gothic Bold ALL CAPS reversed white inside the orange bar."
             },
             {
               id: "amk-p64",
-              sku: "AMK-P64-HLTH",
-              pageRef: "Page 64",
+              sku: "AMK-P67-HLTH",
+              pageRef: "Page 67",
               category: "Safety Signs",
               name: "Jobsite Virus Control Prevention Measures",
               description: "Illustrated jobsite health & hygiene protocol board (English or Spanish) with 6-ft distancing, handwashing, and tool disinfection icons.",
@@ -536,12 +537,12 @@
                 { name: "Install Kit", price: 25 }
               ],
               allowCustomText: false,
-              fabricationNotes: "Page 64: Available in English and Spanish."
+              fabricationNotes: "Page 67: Available in English and Spanish."
             },
             {
               id: "amk-p65",
-              sku: "AMK-P65-HHAT",
-              pageRef: "Page 65",
+              sku: "AMK-HHAT",
+              pageRef: "Additional Item",
               category: "PPE & Decals",
               name: "Safety Orientation Hard Hat Decals (1.5\" Circle)",
               description: "Numbered 1.5\" circular orange safety orientation decals with reversed white A M King logo (0.75\" min width), sequential participant number (#001+), and Jobsite Name, City, State.",
@@ -560,12 +561,12 @@
               addOns: [],
               allowCustomText: true,
               defaultCustomText: "Jobsite Name, City, State • Start #001",
-              fabricationNotes: "Page 65: White hard hats use 3.5\" wide primary two-color A M King front logo (ordered via Cheryl Moore). Orientation decals are 1.5\" circle."
+              fabricationNotes: "White hard hats use 3.5\" wide primary two-color A M King front logo (ordered via Cheryl Moore). Orientation decals are 1.5\" circle."
             },
             {
               id: "amk-p66",
-              sku: "AMK-P66-VEST",
-              pageRef: "Page 66",
+              sku: "AMK-VEST",
+              pageRef: "Additional Item",
               category: "PPE & Decals",
               name: "High-Visibility Orange Safety Vest (8\" Back Logo)",
               description: "Approved high-visibility orange surveyor safety vest with reflective silver striping and 8\" wide A M King logo printed in solid black only on the back.",
@@ -577,12 +578,12 @@
               ],
               addOns: [],
               allowCustomText: false,
-              fabricationNotes: "Page 66: Approved format is orange vest with A M King logo printed in black only (8\" wide on back). Black piping is not included on vests."
+              fabricationNotes: "Approved format is orange vest with A M King logo printed in black only (8\" wide on back). Black piping is not included on vests."
             },
             {
               id: "amk-p67",
-              sku: "AMK-P67-TRK",
-              pageRef: "Page 67",
+              sku: "AMK-TRK",
+              pageRef: "Additional Item",
               category: "Fleet Graphics",
               name: "Company Truck Graphics Kit (22\" Doors + 38.5\" Tailgate)",
               description: "Official fleet vehicle vinyl decal kit: Pair of 22\" wide two-color primary A M King door logos (centered horizontally on doors) + 38.5\" wide www.amkinggroup.com tailgate decal.",
@@ -596,7 +597,7 @@
                 { name: "Professional Fleet Installation (Charlotte Shop)", price: 95 }
               ],
               allowCustomText: false,
-              fabricationNotes: "Page 67: Door panel logos must be purchased in pairs (22\" wide). Back of truck uses 38.5\" www.amkinggroup.com only. No other sizes permitted."
+              fabricationNotes: "Door panel logos must be purchased in pairs (22\" wide). Back of truck uses 38.5\" www.amkinggroup.com only. No other sizes permitted."
             }
           ]
         },
@@ -776,7 +777,12 @@
         if (!parsed || !Array.isArray(parsed.catalogs) || !Array.isArray(parsed.users)) {
           return structuredClone(DEFAULT_STATE);
         }
-        return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        const mergedState = Object.assign(structuredClone(DEFAULT_STATE), parsed);
+        if (parsed.catalogVersion !== DEFAULT_STATE.catalogVersion) {
+          mergedState.catalogs = structuredClone(DEFAULT_STATE.catalogs);
+          mergedState.catalogVersion = DEFAULT_STATE.catalogVersion;
+        }
+        return mergedState;
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
       }
@@ -793,7 +799,7 @@
     }
 
     function resetDemoData() {
-      if (!confirm("Reset all catalogs, users, and orders back to the clean 2026 default dataset?")) return;
+      if (!confirm("Reset all catalogs, users, and orders back to the clean default dataset?")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = structuredClone(DEFAULT_STATE);
       renderApp();
@@ -1885,7 +1891,7 @@
               </button>
               ${catalog.id === "cat-amking" ? `
                 <button onclick="setCatalogTab('brand')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'brand' ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-800'}">
-                  🎨 2026 Brand Standards &amp; PMS Colors
+                  🎨 2023 Brand Standards &amp; PMS Colors
                 </button>
               ` : ""}
               <button onclick="setCatalogTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'orders' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
@@ -2074,7 +2080,7 @@
             </div>
           ` : ""}
 
-          <!-- TAB 3: 2026 A M KING BRAND STANDARDS & PMS COLORS -->
+          <!-- TAB 3: 2023 A M KING BRAND STANDARDS & PMS COLORS -->
           ${state.activeTab === "brand" && catalog.id === "cat-amking" ? `
             <div class="space-y-6">
               <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4">
