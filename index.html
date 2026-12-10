@@ -3238,6 +3238,12 @@
                 <label class="block text-slate-300 mb-1">Description *</label>
                 <textarea id="seDesc" rows="2" required class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white">${escapeHtml(existing ? existing.description : "")}</textarea>
               </div>
+              <div class="bg-slate-800/60 border border-dashed border-amber-500/50 rounded-lg p-3 space-y-2">
+                <button type="button" onclick="document.getElementById('seProductFiles').click()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">Add product files</button>
+                <input type="file" id="seProductFiles" multiple accept="application/pdf,image/*,.txt,.csv" onchange="handleProductFiles(event)" class="hidden" />
+                <p class="text-slate-400">Upload the product work order and proof to auto-generate the description and spec list. Reference only — these files are not saved, not shown in the catalog, and are never used as the sign image.</p>
+                <p id="seProductFilesStatus" class="text-amber-300"></p>
+              </div>
               <div>
                 <label class="block text-slate-300 mb-1">Upload Custom Sign Image (PNG / JPG / SVG)</label>
                 <input type="file" accept="image/*" onchange="handleSingleSignArtUpload(event)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-slate-300" />
@@ -3254,8 +3260,8 @@
                 </div>
               </div>
               <div>
-                <label class="block text-slate-300 mb-1">Fabrication Notes</label>
-                <input type="text" id="seNotes" value="${escapeHtml(existing ? existing.fabricationNotes : "")}" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white" />
+                <label class="block text-slate-300 mb-1">Spec List / Fabrication Notes</label>
+                <textarea id="seNotes" rows="4" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white">${escapeHtml(existing ? existing.fabricationNotes : "")}</textarea>
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 font-bold">Cancel</button>
@@ -3266,6 +3272,162 @@
         </div>
       `;
     }
+
+// ===== Add product files (reference only) =====
+// Files are read in the browser only to draft the description + spec list.
+// They are never saved to the product, never shown in the catalog, and never
+// used as the sign image. The only sign image is the manually uploaded one.
+
+async function handleProductFiles(e) {
+  const files = Array.from(e.target.files || []);
+  const status = document.getElementById("seProductFilesStatus");
+  if (!files.length) return;
+  if (status) status.textContent = "Reading " + files.length + " product file(s)…";
+  let text = "";
+  for (const file of files) {
+    try {
+      if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+        text += "\n" + await extractPdfText(file);
+      } else if (file.type.startsWith("text/") || /\.(txt|csv)$/i.test(file.name)) {
+        text += "\n" + await file.text();
+      } else {
+        // Image proof: no text layer to read. Filename only; image is NOT used.
+        text += "\n" + file.name.replace(/[_-]+/g, " ");
+      }
+    } catch (err) {
+      if (status) status.textContent = "Could not read " + file.name + ": " + err.message;
+    }
+  }
+  const draft = buildProductDraft(text);
+  const descEl = document.getElementById("seDesc");
+  const notesEl = document.getElementById("seNotes");
+  const sizesEl = document.getElementById("seSizes");
+  const nameEl = document.getElementById("seName");
+  if (descEl && draft.description) descEl.value = draft.description;
+  if (notesEl && draft.specs.length) notesEl.value = draft.specs.join("\n");
+  if (sizesEl && draft.sizes.length) sizesEl.value = draft.sizes.join(", ");
+  if (nameEl && !nameEl.value.trim() && draft.name) nameEl.value = draft.name;
+  if (status) status.textContent =
+    "Draft generated from " + files.length + " reference file(s). Files are not saved or shown — review and edit before saving.";
+  e.target.value = ""; // drop the file selection; nothing is retained
+}
+
+async function extractPdfText(file) {
+  if (typeof pdfjsLib === "undefined") throw new Error("PDF reader unavailable");
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let out = "";
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    out += "\n" + tc.items.map(i => i.str).join(" ");
+  }
+  return out;
+}
+
+function buildProductDraft(raw) {
+  // Scrub anything that must never reach the catalog: internal system names,
+  // job/order numbers, emails, phones, and money amounts.
+  let text = (" " + (raw || "") + " ")
+    .replace(/\bI-(CH|SC)-\d+(-\d+)?\b/gi, " ")
+    .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, " ")
+    .replace(/\b\d{3}[-.]\d{3}[-.]\d{4}\b/g, " ")
+    .replace(/\$\s?[\d,]+(\.\d{2})?/g, " ")
+    .replace(/\s+/g, " ");
+  const low = text.toLowerCase();
+  const specs = [];
+  const add = (label, val) => { if (val) specs.push(label + ": " + val); };
+
+  // Sizes: 24" x 36", 4' x 8', 18 x 24 in, etc.
+  const sizeSet = new Set();
+  const sizeRe = /(\d+(?:\.\d+)?)\s*(['"″]|in\.?|ft\.?)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(['"″]|in\.?|ft\.?)?/gi;
+  let m;
+  while ((m = sizeRe.exec(text)) && sizeSet.size < 6) {
+    const unit = (m[4] || m[2] || '"').replace(/in\.?/i, '"').replace(/ft\.?/i, "'");
+    sizeSet.add(m[1] + unit + " x " + m[3] + unit);
+  }
+  const sizes = [...sizeSet];
+  add("Size", sizes.join(", "));
+
+  // Material / substrate
+  const materials = [
+    [/(\d+(?:\.\d+)?\s*mm\s*)?(acm|aluminum composite|dibond|sign ?bond)/i, "Aluminum composite (ACM)"],
+    [/(\d+(?:\.\d+)?\s*mm\s*)?(pvc|sintra)/i, "PVC"],
+    [/coroplast|corrugated plastic/i, "Coroplast (corrugated plastic)"],
+    [/alumalite/i, "Alumalite"],
+    [/(\d+\s*oz\.?\s*)?(mesh\s*)?vinyl banner|banner vinyl/i, "Vinyl banner"],
+    [/mesh banner/i, "Mesh banner"],
+    [/acrylic/i, "Acrylic"],
+    [/polycarbonate|lexan/i, "Polycarbonate"],
+    [/foam ?board|gator ?board/i, "Foam board"],
+    [/\bmdo\b/i, "MDO"],
+    [/aluminum(?! composite)/i, "Aluminum"],
+    [/reflective/i, "Reflective vinyl"],
+    [/vinyl(?! banner)/i, "Vinyl graphics"],
+  ];
+  const foundMats = [];
+  for (const [re, label] of materials) {
+    const mm = text.match(re);
+    if (mm && !foundMats.includes(label)) {
+      const thick = (mm[0].match(/\d+(?:\.\d+)?\s*(mm|oz\.?)/i) || [])[0];
+      foundMats.push(thick ? label + " (" + thick.replace(/\s+/g, "") + ")" : label);
+    }
+  }
+  add("Material", foundMats.join(", "));
+
+  // Sides
+  if (/double[- ]sided|two[- ]sided|2[- ]sided|both sides/i.test(text)) add("Sides", "Double-sided");
+  else if (/single[- ]sided|one[- ]sided|1[- ]sided/i.test(text)) add("Sides", "Single-sided");
+
+  // Print / finish
+  const finish = [];
+  if (/full[- ]colou?r|4\/0|4\/4|cmyk/i.test(text)) finish.push("Full-color print");
+  if (/laminat/i.test(text)) finish.push("Laminated");
+  if (/uv (print|printed|ink)/i.test(text)) finish.push("UV printed");
+  if (/die[- ]cut|contour cut|custom shape/i.test(text)) finish.push("Die-cut / custom shape");
+  if (/rounded corners/i.test(text)) finish.push("Rounded corners");
+  if (/hem(med|s)?\b/i.test(text)) finish.push("Hemmed edges");
+  add("Print / finish", finish.join(", "));
+
+  // Hardware / mounting
+  const hw = [];
+  if (/grommet/i.test(text)) { const g = text.match(/grommets?[^.]{0,40}/i); hw.push(g ? g[0].trim() : "Grommets"); }
+  if (/pre[- ]drilled|drill(ed)? holes/i.test(text)) hw.push("Pre-drilled holes");
+  if (/h[- ]stake|wire stake|step stake/i.test(text)) hw.push("Wire H-stake");
+  if (/post(s)?\b/i.test(text) && /panel|sign/i.test(text)) hw.push("Posts");
+  if (/bracket/i.test(text)) hw.push("Mounting brackets");
+  if (/standoff/i.test(text)) hw.push("Standoffs");
+  if (/a[- ]frame|signicade|sandwich board/i.test(text)) hw.push("A-frame stand");
+  add("Hardware / mounting", hw.join(", "));
+
+  if (/indoor|interior/i.test(text) && !/outdoor|exterior/i.test(text)) add("Use", "Indoor");
+  else if (/outdoor|exterior/i.test(text) && !/indoor|interior/i.test(text)) add("Use", "Outdoor");
+  else if (/indoor|interior/i.test(text) && /outdoor|exterior/i.test(text)) add("Use", "Indoor / outdoor");
+
+  // Sign type guess for the description lead
+  const typeGuess =
+    /a[- ]frame|signicade/i.test(text) ? "Portable A-frame sign" :
+    /post (and|&) panel|post[- ]panel/i.test(text) ? "Post-and-panel sign" :
+    /mesh banner/i.test(text) ? "Mesh banner" :
+    /banner/i.test(text) ? "Vinyl banner" :
+    /yard sign/i.test(text) ? "Yard sign" :
+    /parking/i.test(text) ? "Parking sign" :
+    /flag/i.test(text) ? "Feather flag" :
+    /wrap/i.test(text) ? "Vinyl wrap graphic" :
+    "Custom sign";
+
+  const bits = [];
+  if (sizes.length) bits.push(sizes[0]);
+  if (foundMats.length) bits.push(foundMats[0].toLowerCase());
+  const sides = specs.find(s => s.startsWith("Sides:"));
+  if (sides) bits.push(sides.split(": ")[1].toLowerCase());
+  if (finish.length) bits.push(finish.join(", ").toLowerCase());
+  const description = typeGuess + (bits.length ? " — " + bits.join(", ") + "." : ".") +
+    (hw.length ? " Includes " + hw.join(", ").toLowerCase() + "." : "");
+
+  return { description, specs, sizes, name: "" };
+}
 
     function handleSingleSignArtUpload(e) {
       const file = e.target.files?.[0];
