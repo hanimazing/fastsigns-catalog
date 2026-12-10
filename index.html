@@ -1451,9 +1451,6 @@
               const savedSign = savedCat.signs.find(sg => sg.id === defSign.id);
               if (!savedSign) {
                 savedCat.signs.push(structuredClone(defSign));
-              } else if ((savedSign.customImage || "").includes("/images/greystar-")) {
-                // Refresh catalog-supplied image; manual uploads (data:) are kept.
-                savedSign.customImage = defSign.customImage;
               }
             }
           }
@@ -1468,9 +1465,14 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const raw = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, raw);
+        if (localStorage.getItem(STORAGE_KEY) !== raw) throw new Error("saved data did not verify");
+        return true;
       } catch (e) {
-        console.warn("LocalStorage quota warning:", e);
+        console.warn("Save failed:", e);
+        alert("Save failed — this browser could not store the change (storage may be full). Your edit is NOT saved permanently. Try a smaller sign image, then save again.");
+        return false;
       }
     }
 
@@ -3924,6 +3926,8 @@
                 <label class="block text-slate-300 mb-1">Upload Custom Sign Image (PNG / JPG / SVG)</label>
                 <input type="file" accept="image/*" onchange="handleSingleSignArtUpload(event)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-slate-300" />
                 <input type="hidden" id="seCustomImg" value="${escapeHtml(existing?.customImage || "")}" />
+                <img id="seImgPreview" src="${escapeHtml(existing?.customImage || "")}" class="${existing?.customImage ? "" : "hidden"} mt-2 max-h-40 rounded border border-slate-600 bg-white object-contain" />
+                <p id="seImgStatus" class="text-amber-300 mt-1"></p>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -3932,7 +3936,7 @@
                 </div>
                 <div>
                   <label class="block text-slate-300 mb-1">Base Price ($)</label>
-                  <input type="number" id="seBasePrice" required value="${existing?.substrates?.[0]?.price || 150}" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-amber-300 font-mono font-bold" />
+                  <input type="number" id="seBasePrice" required value="${existing?.substrates?.[0]?.price ?? 150}" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-amber-300 font-mono font-bold" />
                 </div>
               </div>
               <div>
@@ -4108,10 +4112,28 @@ function buildProductDraft(raw) {
     function handleSingleSignArtUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      const status = document.getElementById("seImgStatus");
+      if (status) status.textContent = "Preparing image…";
       const reader = new FileReader();
       reader.onload = () => {
-        const el = document.getElementById("seCustomImg");
-        if (el) el.value = reader.result;
+        const img = new Image();
+        img.onload = () => {
+          // Resize/compress so the image fits browser storage and the save sticks.
+          const maxDim = 1400;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = file.type === "image/svg+xml" ? reader.result : canvas.toDataURL("image/jpeg", 0.88);
+          const el = document.getElementById("seCustomImg");
+          if (el) el.value = dataUrl;
+          const prev = document.getElementById("seImgPreview");
+          if (prev) { prev.src = dataUrl; prev.classList.remove("hidden"); }
+          if (status) status.textContent = "Image ready — click Save Sign SKU to save it permanently.";
+        };
+        img.onerror = () => { if (status) status.textContent = "Could not read that image file."; };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
@@ -4163,7 +4185,7 @@ function buildProductDraft(raw) {
         });
       }
 
-      saveState();
+      if (!saveState()) return; // keep editor open so the edit is not lost
       closeModal();
       renderApp();
     }
