@@ -1623,7 +1623,7 @@
 
     function renderSignArtwork(sign, customTextOverride = "", className = "w-full h-full") {
       if (sign.customImage) {
-        return `<img src="${sign.customImage}" alt="${escapeHtml(sign.name)}" class="${className} object-contain bg-black rounded" />`;
+        return `<img src="${sign.customImage}" alt="${escapeHtml(sign.name)}" class="${className} object-contain bg-neutral-800 rounded" />`;
       }
 
       const copy = customTextOverride || sign.defaultCustomText || "";
@@ -2105,7 +2105,7 @@
             const sign = catalog.signs.find(s => s.id === it.signId);
             if (!sign) return "";
             return `
-              <div class="relative group bg-black rounded p-1.5 h-24 flex flex-col items-center justify-center overflow-hidden border border-slate-600">
+              <div class="relative group bg-neutral-800 rounded p-1.5 h-24 flex flex-col items-center justify-center overflow-hidden border border-slate-600">
                 <div class="w-full h-16 flex items-center justify-center">
                   ${renderSignArtwork(sign, it.customText, "w-full h-full object-contain")}
                 </div>
@@ -2659,7 +2659,7 @@
                           return `
                             <div class="flex items-center justify-between gap-2.5 bg-slate-900/80 border border-slate-700/80 rounded-lg p-2">
                               <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="relative w-12 h-10 bg-black rounded p-0.5 flex-shrink-0 border border-slate-600">
+                                <div class="relative w-12 h-10 bg-neutral-800 rounded p-0.5 flex-shrink-0 border border-slate-600">
                                   ${renderSignArtwork(sign, it.customText, "w-full h-full object-contain")}
                                   
                                 </div>
@@ -2721,7 +2721,7 @@
                     <div class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between hover:border-slate-500 transition">
                       <div>
                         <!-- Sign Graphic Preview -->
-                        <div class="relative bg-black p-4 h-48 flex items-center justify-center border-b border-slate-700">
+                        <div class="relative bg-neutral-800 p-4 h-48 flex items-center justify-center border-b border-slate-700">
                           ${renderSignArtwork(sign, "", "w-full h-full object-contain")}
                           <span class="absolute top-2.5 left-2.5 bg-slate-900/90 text-white text-[10px] font-mono px-2 py-0.5 rounded">
                             ${escapeHtml(sign.sku)} • ${escapeHtml(sign.pageRef || "")}
@@ -3004,7 +3004,7 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div class="flex items-center gap-3.5">
                         <!-- Clickable Thumbnail to Enlarge -->
-                        <div onclick="openSignLightbox('${catalog.id}', '${sign.id}', '${escapeHtml(it.customText)}')" class="cursor-pointer group relative w-24 h-20 bg-black rounded-lg p-1.5 flex items-center justify-center border border-slate-600 flex-shrink-0" title="Click to Enlarge Full Screen">
+                        <div onclick="openSignLightbox('${catalog.id}', '${sign.id}', '${escapeHtml(it.customText)}')" class="cursor-pointer group relative w-24 h-20 bg-neutral-800 rounded-lg p-1.5 flex items-center justify-center border border-slate-600 flex-shrink-0" title="Click to Enlarge Full Screen">
                           ${renderSignArtwork(sign, it.customText, "w-full h-full object-contain")}
                           <span class="absolute bottom-1 right-1 bg-slate-900/90 text-white text-[10px] px-1.5 py-0.5 rounded font-bold group-hover:bg-red-600 transition">🔍</span>
                         </div>
@@ -3029,7 +3029,7 @@
                     </div>
 
                     ${it.expanded ? `
-                      <div class="bg-black rounded-xl p-4 h-80 flex items-center justify-center border-2 border-amber-400 shadow-inner">
+                      <div class="bg-neutral-800 rounded-xl p-4 h-80 flex items-center justify-center border-2 border-amber-400 shadow-inner">
                         ${renderSignArtwork(sign, it.customText, "w-full h-full object-contain")}
                       </div>
                     ` : ""}
@@ -3158,7 +3158,7 @@
             </div>
           </div>
 
-          <div class="max-w-5xl w-full mx-auto flex-1 bg-black overflow-auto flex items-center justify-center p-6 border-x border-slate-700">
+          <div class="max-w-5xl w-full mx-auto flex-1 bg-neutral-800 overflow-auto flex items-center justify-center p-6 border-x border-slate-700">
             <div id="lightboxStage" style="transform: scale(1); transform-origin: center center; transition: transform 0.15s ease;" class="w-full max-w-3xl">
               ${renderSignArtwork(sign, customText, "w-full h-auto")}
             </div>
@@ -3209,7 +3209,7 @@
             </div>
 
             <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
-              <div class="bg-black rounded-xl p-4 h-52 flex items-center justify-center relative">
+              <div class="bg-neutral-800 rounded-xl p-4 h-52 flex items-center justify-center relative">
                 ${renderSignArtwork(sign, sign.defaultCustomText || "", "w-full h-full object-contain")}
                 <button onclick="openSignLightbox('${catalog.id}', '${sign.id}', '')" class="absolute bottom-2 right-2 bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg">🔍 Enlarge</button>
               </div>
@@ -3933,7 +3933,7 @@
                 <label class="block text-slate-300 mb-1">Upload Custom Sign Image (PNG / JPG / SVG)</label>
                 <input type="file" accept="image/*" onchange="handleSingleSignArtUpload(event)" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-slate-300" />
                 <input type="hidden" id="seCustomImg" value="${escapeHtml(existing?.customImage || "")}" />
-                <img id="seImgPreview" src="${escapeHtml(existing?.customImage || "")}" class="${existing?.customImage ? "" : "hidden"} mt-2 max-h-40 rounded border border-slate-600 bg-black object-contain" />
+                <img id="seImgPreview" src="${escapeHtml(existing?.customImage || "")}" class="${existing?.customImage ? "" : "hidden"} mt-2 max-h-40 rounded border border-slate-600 bg-neutral-800 object-contain" />
                 <p id="seImgStatus" class="text-amber-300 mt-1"></p>
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -4527,7 +4527,7 @@ function buildProductDraft(raw) {
       listEl.innerHTML = scannedPdfDrafts.map((item, idx) => `
         <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row items-start gap-3">
           <div class="w-32 flex-shrink-0 space-y-1">
-            <img src="${item.useIsolated ? item.isolatedImage : item.fullPageImage}" class="w-full h-24 object-contain bg-black rounded border border-slate-600 p-1" />
+            <img src="${item.useIsolated ? item.isolatedImage : item.fullPageImage}" class="w-full h-24 object-contain bg-neutral-800 rounded border border-slate-600 p-1" />
             <button type="button" onclick="togglePdfDraftCrop(${idx})" class="w-full bg-slate-900 hover:bg-slate-700 text-amber-300 text-[10px] font-bold py-1 rounded">
               ${item.useIsolated ? "✂️ Isolated Sign" : "📄 Full Sheet"}
             </button>
