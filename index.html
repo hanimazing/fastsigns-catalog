@@ -61,17 +61,6 @@
       </div>
     </div>
   </header>
-
-  <!-- VIEW-AS-EDIT BANNER (MASTER ADMIN ONLY) -->
-  <div id="viewAsEditBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold border-b border-amber-600 shadow no-print">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 bg-slate-950 text-amber-400 rounded uppercase tracking-wider text-[10px]">View as Edit Active</span>
-        <span>You are viewing the client's exact storefront with inline pencil (✏️) edit overlays over text, packages, and sign images.</span>
-      </div>
-      <button onclick="toggleViewAsEdit()" class="bg-slate-950 hover:bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold transition">
-        Exit View as Edit
-      </button>
     </div>
   </div>
 
@@ -143,7 +132,6 @@
       activeCatalogId: null,
       catalogViewMode: "cards", // 'cards' | 'spread'
       activeTab: "packages", // 'packages' | 'signs' | 'brand' | 'orders'
-      viewAsEdit: false,
       searchQuery: "",
       categoryFilter: "All",
       cart: [],
@@ -2177,15 +2165,13 @@
       if (!user) return;
       if (isMasterAdmin(user) || isViewOnlyStaff(user)) {
         state.activeCatalogId = null;
-        state.viewAsEdit = false;
-        saveState();
+          saveState();
         renderApp();
       } else {
         const accessible = getAccessibleCatalogs(user);
         if (accessible.length) {
           state.activeCatalogId = accessible[0].id;
-          state.viewAsEdit = false;
-          saveState();
+              saveState();
           renderApp();
         }
       }
@@ -2195,7 +2181,6 @@
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
       state.activeUserId = user.id;
-      state.viewAsEdit = false;
       const accessible = getAccessibleCatalogs(user);
       if (isMasterAdmin(user) || isViewOnlyStaff(user)) {
         state.activeCatalogId = null;
@@ -2225,12 +2210,11 @@
     function logoutUser() {
       state.activeUserId = null;
       state.activeCatalogId = null;
-      state.viewAsEdit = false;
       saveState();
       renderApp();
     }
 
-    function openCatalogBook(catalogId, enableViewAsEdit = false) {
+    function openCatalogBook(catalogId) {
       const user = getActiveUser();
       const accessible = getAccessibleCatalogs(user);
       if (!accessible.some(c => c.id === catalogId)) {
@@ -2238,34 +2222,19 @@
         return;
       }
       state.activeCatalogId = catalogId;
-      state.viewAsEdit = isMasterAdmin(user) ? !!enableViewAsEdit : false;
       state.activeTab = "packages";
       saveState();
       renderApp();
     }
 
-    function toggleViewAsEdit() {
-      if (!isMasterAdmin()) return;
-      state.viewAsEdit = !state.viewAsEdit;
-      saveState();
-      renderApp();
-    }
 
     function renderHeaderControls() {
       const container = document.getElementById("headerSessionControls");
-      const banner = document.getElementById("viewAsEditBanner");
       const user = getActiveUser();
 
       if (!user) {
         container.innerHTML = `<span class="text-xs text-slate-400 font-mono">Client Portal Gate • Sign In Required</span>`;
-        banner.classList.add("hidden");
         return;
-      }
-
-      if (state.viewAsEdit && isMasterAdmin(user) && state.activeCatalogId) {
-        banner.classList.remove("hidden");
-      } else {
-        banner.classList.add("hidden");
       }
 
       const cartQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
@@ -2350,7 +2319,7 @@
             </p>
             <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-2 text-xs text-slate-300">
               <div class="font-bold text-white uppercase tracking-wider text-[11px]">Portal Role Architecture</div>
-              <div>• <strong class="text-amber-400">Master Admin (Hannah Ewing):</strong> Sole catalog administrator, PDF catalog importer, and inline "View as Edit" manager.</div>
+              <div>• <strong class="text-amber-400">Master Admin (Hannah Ewing):</strong> Sole catalog administrator, PDF catalog importer, and catalog editor.</div>
               <div>• <strong class="text-sky-400">Order Approvers (Sarah Smith / Elena Rostova):</strong> Review, approve ("Send to FastSigns"), or deny ("Reply w/ Comments") requisitions.</div>
               <div>• <strong class="text-emerald-400">Field Buyers:</strong> Configure standardized signs &amp; packages and submit for manager approval.</div>
             </div>
@@ -2511,13 +2480,10 @@
                   <!-- Action Footer -->
                   <div class="px-6 py-4 bg-slate-950/60 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-2">
-                      <button onclick="openCatalogBook('${cat.id}', false)" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs transition shadow">
+                      <button onclick="openCatalogBook('${cat.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs transition shadow">
                         Open Catalog &rarr;
                       </button>
                       ${canEdit ? `
-                        <button onclick="openCatalogBook('${cat.id}', true)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-lg text-xs transition shadow flex items-center gap-1" title="Preview buyer view with inline pencil edit icons">
-                          <span>✏️ View as Edit</span>
-                        </button>
                         <button onclick="openPdfCatalogImporterModal('${cat.id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold px-2.5 py-2 rounded-lg text-xs transition">
                           📄 Update via PDF
                         </button>
@@ -2538,12 +2504,12 @@
     }
 
     // =========================================================================
-    // 9. LAYER 2 & 3: CLIENT CATALOG BOOK STOREFRONT + VIEW-AS-EDIT PENCILS
+    // 9. LAYER 2 & 3: CLIENT CATALOG BOOK STOREFRONT
     // =========================================================================
     function renderCatalogBookView(catalog) {
       const user = getActiveUser();
       const canEdit = canEditCatalog(user);
-      const editMode = canEdit && state.viewAsEdit;
+      const editMode = canEdit;
       const isReadOnly = isViewOnlyStaff(user);
       const catOrders = state.orders.filter(o => o.catalogId === catalog.id);
       const pendingCount = catOrders.filter(o => o.status === "Pending Approval").length;
@@ -2566,9 +2532,6 @@
               </button>
               ${canEdit ? `
                 <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="toggleViewAsEdit()" class="${editMode ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-amber-400 border border-amber-500/40'} font-bold px-3 py-1.5 rounded-lg text-xs transition">
-                    ${editMode ? "✏️ View as Edit: ON" : "✏️ View as Edit"}
-                  </button>
                   <button onclick="openSignEditorModal('${catalog.id}', null)" class="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition">
                     + Add Sign SKU
                   </button>
@@ -2661,24 +2624,18 @@
                           </div>
                           <div class="flex items-center gap-2 mt-1.5">
                             <h3 class="text-lg font-black text-white">${escapeHtml(pkg.name)}</h3>
-                            ${editMode ? `
-                              <button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-1 rounded text-xs font-bold shadow" title="Edit Package Title">✏️</button>
-                            ` : ""}
+                            
                           </div>
                           <div class="flex items-center gap-2 mt-0.5">
                             <p class="text-xs text-amber-300 font-medium">${escapeHtml(pkg.tagline)}</p>
-                            ${editMode ? `
-                              <button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-0.5 rounded text-[10px] font-bold shadow" title="Edit Package Tagline">✏️</button>
-                            ` : ""}
+                            
                           </div>
                         </div>
 
                         <div class="text-right relative">
                           <div class="text-[11px] text-slate-400 line-through font-mono">$${pricing.subtotal.toFixed(0)}</div>
                           <div class="text-2xl font-black text-emerald-400 font-mono">$${pricing.finalTotal.toFixed(0)}</div>
-                          ${editMode ? `
-                            <button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="mt-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded text-[10px] font-bold shadow" title="Edit Package Discount / Price">✏️ Price</button>
-                          ` : ""}
+                          
                         </div>
                       </div>
 
@@ -2687,18 +2644,14 @@
 
                       <div class="flex items-start gap-2 mb-4">
                         <p class="text-xs text-slate-300 leading-relaxed flex-1">${escapeHtml(pkg.description)}</p>
-                        ${editMode ? `
-                          <button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-1 rounded text-[10px] font-bold shadow" title="Edit Description">✏️</button>
-                        ` : ""}
+                        
                       </div>
 
                       <!-- Bundled Sign Manifest -->
                       <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3.5 space-y-2">
                         <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-1 border-b border-slate-700">
                           <span>Included Signs &amp; Specs (${pkg.items.length} Line Items)</span>
-                          ${editMode ? `
-                            <button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-0.5 rounded text-[10px] font-bold">✏️ Edit Items</button>
-                          ` : ""}
+                          
                         </div>
                         ${pkg.items.map(it => {
                           const sign = catalog.signs.find(s => s.id === it.signId);
@@ -2708,9 +2661,7 @@
                               <div class="flex items-center gap-2.5 min-w-0">
                                 <div class="relative w-12 h-10 bg-white rounded p-0.5 flex-shrink-0 border border-slate-600">
                                   ${renderSignArtwork(sign, it.customText, "w-full h-full object-contain")}
-                                  ${editMode ? `
-                                    <button onclick="openSignEditorModal('${catalog.id}', '${sign.id}', 'image')" class="absolute -top-1.5 -right-1.5 bg-amber-500 text-slate-950 w-5 h-5 rounded-full text-[10px] font-bold shadow flex items-center justify-center" title="Edit Sign Artwork">✏️</button>
-                                  ` : ""}
+                                  
                                 </div>
                                 <div class="min-w-0">
                                   <div class="text-xs font-bold text-white truncate">${it.qty}x ${escapeHtml(sign.name)}</div>
@@ -2721,11 +2672,7 @@
                                 <button onclick="openSignLightbox('${catalog.id}', '${sign.id}', '${escapeHtml(it.customText || "")}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded text-[11px] font-semibold" title="Enlarge Sign">
                                   🔍
                                 </button>
-                                ${editMode ? `
-                                  <button onclick="openSignEditorModal('${catalog.id}', '${sign.id}', 'text')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-2 py-1 rounded text-[11px] font-bold" title="Edit Sign Text & Specs">
-                                    ✏️
-                                  </button>
-                                ` : ""}
+                                
                               </div>
                             </div>
                           `;
@@ -2734,6 +2681,7 @@
                     </div>
 
                     <div class="mt-5 pt-4 border-t border-slate-800 flex items-center gap-2">
+                      ${canEdit ? `<button onclick="openPackageEditorModal('${catalog.id}', '${pkg.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs shadow transition">✏️ Edit Sign Package</button>` : ""}
                       ${!isReadOnly ? `
                         <button onclick="openPackageCustomizerModal('${catalog.id}', '${pkg.id}')" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow transition">
                           Customize &amp; Add Package to Cart &rarr;
@@ -2781,26 +2729,18 @@
                           <button onclick="openSignLightbox('${catalog.id}', '${sign.id}', '')" class="absolute bottom-2.5 right-2.5 bg-slate-900/90 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow transition">
                             🔍 Enlarge
                           </button>
-                          ${editMode ? `
-                            <button onclick="openSignEditorModal('${catalog.id}', '${sign.id}', 'image')" class="absolute top-2.5 right-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold shadow-lg transition" title="Replace or Edit Sign Image">
-                              ✏️ Image
-                            </button>
-                          ` : ""}
+                          
                         </div>
 
                         <div class="p-5">
                           <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">${escapeHtml(sign.category)}</div>
                           <div class="flex items-start justify-between gap-2 mt-1">
                             <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(sign.name)}</h3>
-                            ${editMode ? `
-                              <button onclick="openSignEditorModal('${catalog.id}', '${sign.id}', 'text')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-1 rounded text-xs font-bold flex-shrink-0" title="Edit Sign Title">✏️</button>
-                            ` : ""}
+                            
                           </div>
                           <div class="flex items-start justify-between gap-2 mt-2">
                             <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(sign.description)}</p>
-                            ${editMode ? `
-                              <button onclick="openSignEditorModal('${catalog.id}', '${sign.id}', 'text')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 p-1 rounded text-[10px] font-bold flex-shrink-0" title="Edit Description">✏️</button>
-                            ` : ""}
+                            
                           </div>
                           <div class="mt-3 flex flex-wrap gap-1.5">
                             ${sign.sizes.map(sz => `<span class="text-[10px] bg-slate-800 border border-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono">${escapeHtml(sz)}</span>`).join("")}
@@ -2813,6 +2753,7 @@
                           <span class="text-[10px] text-slate-400 block">Starting at</span>
                           <span class="text-lg font-black text-amber-400 font-mono">$${startingPrice}</span>
                         </div>
+                        ${canEdit ? `<button onclick="openSignEditorModal('${catalog.id}', '${sign.id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-lg text-xs transition shadow">✏️ Edit Sign</button>` : ""}
                         <button onclick="openSingleSignModal('${catalog.id}', '${sign.id}')" class="${isReadOnly ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-red-600 hover:bg-red-700 text-white shadow'} font-bold px-3.5 py-2 rounded-lg text-xs transition">
                           ${isReadOnly ? "View Specs" : "Configure & Add"}
                         </button>
@@ -4419,7 +4360,7 @@ function buildProductDraft(raw) {
 
       saveState();
       closeModal();
-      openCatalogBook(newId, true);
+      openCatalogBook(newId);
     }
 
     function deleteCatalog(catalogId) {
@@ -4679,7 +4620,7 @@ function buildProductDraft(raw) {
 
       saveState();
       closeModal();
-      openCatalogBook(catalog.id, false);
+      openCatalogBook(catalog.id);
     }
 
     function closeModal() {
