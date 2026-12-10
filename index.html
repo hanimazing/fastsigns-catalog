@@ -6,6 +6,7 @@
   <title>FASTSIGNS® Client Catalog Book Ordering Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -1431,7 +1432,14 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function normalizeState(parsed) {
+      try {
         if (!parsed || !Array.isArray(parsed.catalogs) || !Array.isArray(parsed.users)) {
           return structuredClone(DEFAULT_STATE);
         }
@@ -1468,11 +1476,69 @@
         const raw = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, raw);
         if (localStorage.getItem(STORAGE_KEY) !== raw) throw new Error("saved data did not verify");
+        cloudQueueSave();
         return true;
       } catch (e) {
         console.warn("Save failed:", e);
         alert("Save failed — this browser could not store the change (storage may be full). Your edit is NOT saved permanently. Try a smaller sign image, then save again.");
         return false;
+      }
+    }
+
+    // ---- Cloud saving (Mission Control sign-in session, shared origin) ----
+    const CLOUD_URL = "https://kozaqywyttgzwuckvsjm.supabase.co";
+    const CLOUD_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtvemFxeXd5dHRnend1Y2t2c2ptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDgyMjcsImV4cCI6MjExMTEyNDIyN30.3CHC-whJz8HtD3xgaNvQ73WbA6WRZHlAFkUM_DyM83g";
+    let cloudClient = null, cloudUser = null, cloudTimer = null, cloudReady = false;
+
+    function cloudStatus(msg) {
+      let el = document.getElementById("cloudSyncStatus");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "cloudSyncStatus";
+        el.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:9999;background:#0f172a;color:#fbbf24;border:1px solid #475569;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4)";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+    }
+
+    async function cloudPush() {
+      if (!cloudClient || !cloudUser) return;
+      cloudStatus("☁ Saving to cloud…");
+      const { error } = await cloudClient.from("catalog_state").upsert({
+        id: "main", data: state, updated_at: new Date().toISOString(), updated_by: cloudUser.email
+      });
+      cloudStatus(error ? "☁ Cloud save failed — saved on this device only" : "☁ Saved to cloud ✓");
+      if (error) console.warn("Cloud save failed:", error);
+    }
+
+    function cloudQueueSave() {
+      if (!cloudReady) return;
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(cloudPush, 800);
+    }
+
+    async function initCloudSync() {
+      try {
+        if (!window.supabase) { cloudStatus("☁ Cloud unavailable — this device only"); return; }
+        cloudClient = window.supabase.createClient(CLOUD_URL, CLOUD_ANON_KEY);
+        const { data } = await cloudClient.auth.getSession();
+        cloudUser = data?.session?.user || null;
+        if (!cloudUser) { cloudStatus("☁ Sign in via Mission Control for cloud saving"); return; }
+        const { data: row, error } = await cloudClient.from("catalog_state").select("data,updated_at").eq("id", "main").maybeSingle();
+        if (error) { cloudStatus("☁ Cloud load failed — this device only"); console.warn(error); return; }
+        if (row && row.data) {
+          state = normalizeState(row.data);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderApp();
+          cloudStatus("☁ Cloud catalog loaded ✓");
+        } else {
+          cloudStatus("☁ Saving this catalog to cloud…");
+        }
+        cloudReady = true;
+        if (!row) await cloudPush();
+      } catch (e) {
+        console.warn("Cloud sync init failed:", e);
+        cloudStatus("☁ Cloud unavailable — this device only");
       }
     }
 
@@ -4626,9 +4692,10 @@ function buildProductDraft(raw) {
     // 16. IMMEDIATE BOOTSTRAP (WORKS IN SANDBOXED IFRAMES & GITHUB PAGES)
     // =========================================================================
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderApp);
+      document.addEventListener("DOMContentLoaded", () => { renderApp(); initCloudSync(); });
     } else {
       renderApp();
+      initCloudSync();
     }
   </script>
 </body>
