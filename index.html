@@ -1504,6 +1504,20 @@
 
     let state = loadState();
 
+    // Sign-in links: ?signin=1 forces the login screen (clears the saved
+    // session on this browser); ?catalog=<id> opens that catalog after login.
+    (function handleSigninLink() {
+      const q = new URLSearchParams(location.search);
+      if (q.get("catalog")) sessionStorage.setItem("pendingCatalogId", q.get("catalog"));
+      if (q.get("signin") || q.get("logout")) {
+        state.activeUserId = null;
+        state.activeCatalogId = null;
+        state.activeTab = "home";
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        history.replaceState(null, "", location.pathname);
+      }
+    })();
+
     function saveState() {
       try {
         const raw = JSON.stringify(state);
@@ -2231,7 +2245,17 @@
       if (isMasterAdmin(user) || isViewOnlyStaff(user)) {
         state.activeCatalogId = null;
       } else if (accessible.length) {
-        state.activeCatalogId = accessible[0].id;
+        const pending = sessionStorage.getItem("pendingCatalogId");
+        const match = accessible.find(c => c.id === pending);
+        state.activeCatalogId = (match || accessible[0]).id;
+        sessionStorage.removeItem("pendingCatalogId");
+      }
+      if (isMasterAdmin(user) || isViewOnlyStaff(user)) {
+        const pending = sessionStorage.getItem("pendingCatalogId");
+        if (pending && accessible.some(c => c.id === pending)) {
+          state.activeCatalogId = pending;
+          sessionStorage.removeItem("pendingCatalogId");
+        }
       }
       saveState();
       renderApp();
