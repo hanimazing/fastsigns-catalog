@@ -33,6 +33,41 @@
     .book-spine {
       background: linear-gradient(90deg, rgba(15,23,42,0.55) 0%, rgba(255,255,255,0.12) 45%, rgba(15,23,42,0.45) 100%);
     }
+
+    /* ===== Light theme + per-customer brand colors (Dec 11, 2026) ===== */
+    :root { --brand: #dc2626; --brand2: #b45309; }
+    body { background-color: #f1f5f9 !important; color: #0f172a !important; }
+    header#topGlobalHeader, footer { background: #ffffff !important; border-color: #e2e8f0 !important; }
+    header#topGlobalHeader { border-bottom: 3px solid var(--brand) !important; }
+    .bg-slate-950, .bg-slate-900 { background-color: #ffffff !important; }
+    .bg-slate-800 { background-color: #f8fafc !important; }
+    .bg-slate-700 { background-color: #e2e8f0 !important; }
+    .bg-slate-600 { background-color: #cbd5e1 !important; }
+    .border-slate-800, .border-slate-700, .border-slate-600, .border-slate-500 { border-color: #e2e8f0 !important; }
+    .text-white { color: #0f172a !important; }
+    .text-slate-100, .text-slate-200, .text-slate-300 { color: #334155 !important; }
+    .text-slate-400, .text-slate-500 { color: #64748b !important; }
+    .hover\:bg-slate-800:hover, .hover\:bg-slate-700:hover { background-color: #f1f5f9 !important; }
+    .hover\:text-white:hover { color: #0f172a !important; }
+    input, select, textarea { color: #0f172a !important; }
+    input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
+    /* Brand accents replace FASTSIGNS red / amber inside a customer catalog */
+    .bg-red-600, .bg-red-700 { background-color: var(--brand) !important; }
+    .hover\:bg-red-700:hover, .hover\:bg-red-600:hover, .hover\:bg-red-500:hover { background-color: var(--brand) !important; filter: brightness(1.12); }
+    .text-red-400, .text-red-300, .text-red-200 { color: var(--brand) !important; }
+    .border-red-600, .border-red-700 { border-color: var(--brand) !important; }
+    .bg-red-950 { background-color: #fef2f2 !important; }
+    .bg-amber-500, .bg-amber-400 { background-color: var(--brand2) !important; }
+    .hover\:bg-amber-400:hover, .hover\:bg-amber-500:hover { background-color: var(--brand2) !important; filter: brightness(1.12); }
+    .text-amber-300, .text-amber-400, .text-amber-200 { color: var(--brand2) !important; }
+    .border-amber-500, .border-amber-400 { border-color: var(--brand2) !important; }
+    .bg-amber-950 { background-color: #fffbeb !important; }
+    /* White text stays white on filled brand/amber buttons and badges */
+    .bg-red-600.text-white, .bg-red-700.text-white, .bg-sky-600.text-white,
+    .bg-emerald-600.text-white, .bg-green-600.text-white, .bg-blue-600.text-white { color: #ffffff !important; }
+    .bg-amber-500.text-slate-950, .bg-amber-400.text-slate-950 { color: #ffffff !important; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; }
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #0f172a !important; }
@@ -238,8 +273,8 @@
           name: "A M King",
           tagline: "2023 Marketing, Communications & Sales Toolbox • Signage Standards (Pages 58–67)",
           industry: "Integrated Design-Build • Food Processing & Cold Storage",
-          accentColor: "#B6A999",
-          secondaryColor: "#000000",
+          accentColor: "#003DA7",
+          secondaryColor: "#C2410C",
           domain: "amkinggroup.com",
           approverEmail: "sarahs@amkinggroup.com",
           standardNotes: "All signage uses standard materials & colors through FASTSIGNS of Charlotte. New custom artwork must be directed by Sarah Smith (sarahs@amkinggroup.com).",
@@ -596,7 +631,7 @@
           tagline: "Standardized Distribution Center, Loading Dock & Sub-Zero Freezer Signage",
           industry: "Cold Chain Logistics • Refrigerated Warehousing",
           accentColor: "#0284C7",
-          secondaryColor: "#0F172A",
+          secondaryColor: "#B45309",
           domain: "apexcoldstorage.com",
           approverEmail: "elena@apexcoldstorage.com",
           standardNotes: "All cold-storage signage uses low-temperature freezer-grade adhesive and rigid aluminum/ACM substrates rated to -30°F.",
@@ -757,8 +792,8 @@
           "name": "Greystar",
           "tagline": "Multifamily leasing, wayfinding & property signage \u2014 draft catalog, sizes/materials/pricing to confirm",
           "industry": "Multifamily Residential \u2022 Apartment Communities",
-          "accentColor": "#4b2e6b",
-          "secondaryColor": "#1e293b",
+          "accentColor": "#003A5D",
+          "secondaryColor": "#0E7490",
           "domain": "greystar.com",
           "approverEmail": "",
           "standardNotes": "Draft Greystar catalog built from the Greystar catalog images report (38 images deduped to 28 products). Confirm size, material, hardware and price on each item before ordering.",
@@ -2277,7 +2312,33 @@
     // =========================================================================
     // 6. MAIN RENDER ROUTER
     // =========================================================================
+
+    const BRAND_COLOR_DEFAULTS = {
+      "cat-amking": ["#003DA7", "#C2410C"],
+      "cat-apex": ["#0284C7", "#B45309"],
+      "cat-greystar": ["#003A5D", "#0E7490"]
+    };
+    function applyBrandTheme() {
+      // One-time migration: saved catalogs with the old placeholder colors get brand colors.
+      for (const c of state.catalogs) {
+        const def = BRAND_COLOR_DEFAULTS[c.id];
+        if (def && !c.brandColorsSet) { c.accentColor = def[0]; c.secondaryColor = def[1]; c.brandColorsSet = true; }
+      }
+      const catalog = getActiveCatalog();
+      const root = document.documentElement.style;
+      root.setProperty("--brand", (catalog && catalog.accentColor) || "#dc2626");
+      root.setProperty("--brand2", (catalog && catalog.secondaryColor) || "#b45309");
+    }
+    function setCatalogBrandColor(catalogId, field, value) {
+      const catalog = state.catalogs.find(c => c.id === catalogId);
+      if (!catalog) return;
+      catalog[field] = value;
+      catalog.brandColorsSet = true;
+      saveState();
+      applyBrandTheme();
+    }
     function renderApp() {
+      applyBrandTheme();
       renderHeaderControls();
       const viewport = document.getElementById("appViewport");
       const user = getActiveUser();
@@ -2538,6 +2599,12 @@
                   <button onclick="openPackageEditorModal('${catalog.id}', null)" class="bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition">
                     + Add Package
                   </button>
+
+                  <span class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300" title="Customer brand colors">
+                    🎨 Brand
+                    <input type="color" value="${catalog.accentColor || '#dc2626'}" onchange="setCatalogBrandColor('${catalog.id}', 'accentColor', this.value)" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" title="Primary brand color" />
+                    <input type="color" value="${catalog.secondaryColor || '#b45309'}" onchange="setCatalogBrandColor('${catalog.id}', 'secondaryColor', this.value)" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" title="Secondary brand color" />
+                  </span>
                   <button onclick="openClientUsersModal('${catalog.id}')" class="bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition">
                     👤 Client Users &amp; Approvers
                   </button>
@@ -4327,6 +4394,12 @@ function buildProductDraft(raw) {
                 <label class="block text-slate-300 mb-1">Client Order Approver Email *</label>
                 <input type="email" id="ncApprover" required placeholder="facilities@piedmontmedical.org" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-amber-300 font-mono" />
               </div>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-2 text-slate-300">Primary brand color
+                  <input type="color" id="ncBrand1" value="#dc2626" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0 p-0" /></label>
+                <label class="flex items-center gap-2 text-slate-300">Secondary
+                  <input type="color" id="ncBrand2" value="#b45309" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0 p-0" /></label>
+              </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 font-bold">Cancel</button>
                 <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-bold">Create Catalog Book</button>
@@ -4349,8 +4422,9 @@ function buildProductDraft(raw) {
         name,
         tagline: "Standardized Client Facility & Jobsite Signage Catalog",
         industry: "Commercial Enterprise",
-        accentColor: "#CC0000",
-        secondaryColor: "#0F172A",
+        accentColor: (document.getElementById("ncBrand1") || {}).value || "#dc2626",
+        secondaryColor: (document.getElementById("ncBrand2") || {}).value || "#b45309",
+        brandColorsSet: true,
         domain,
         approverEmail,
         standardNotes: "All signage fabricated per approved brand standards by FASTSIGNS Charlotte.",
