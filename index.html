@@ -2623,7 +2623,7 @@
         <!-- HERO / FLYER BANNER -->
         <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-700">
           <div class="p-8 sm:p-10 text-white" style="background:linear-gradient(120deg, ${brand} 0%, ${brand} 55%, ${brand2} 130%)">
-            <div class="text-[11px] font-black uppercase tracking-[0.2em] opacity-90">${escapeHtml(catalog.industry || "")}</div>
+            <div class="text-[11px] font-black uppercase tracking-[0.2em]" style="color:rgba(255,255,255,.92)">${escapeHtml(catalog.industry || "")}</div>
             <h2 class="text-3xl sm:text-4xl font-black mt-2 leading-tight" style="color:#fff">${heroTitle}</h2>
             <p class="mt-3 max-w-2xl text-sm sm:text-base" style="color:rgba(255,255,255,.92)">${heroSub}</p>
             <div class="flex flex-wrap gap-3 mt-6">
@@ -2686,7 +2686,7 @@
           <p class="text-xs text-slate-400 mt-1">Ordering through this portal takes a few minutes. Here's the whole process:</p>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
             ${steps.map(st => `<div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center font-black text-white" style="background:${brand};color:#fff">${st[0]}</div>
+              <div class="w-8 h-8 rounded-full flex items-center justify-center font-black" style="background:${brand};color:#fff">${st[0]}</div>
               <div class="font-black text-white mt-2 text-sm">${st[1]}</div>
               <p class="text-xs text-slate-400 mt-1">${st[2]}</p></div>`).join("")}
           </div>
@@ -2696,7 +2696,7 @@
             Need something custom or not in the catalog? Contact Hannah Ewing — hannah.ewing@fastsigns.com · (980) 383-0719 · FASTSIGNS of Charlotte #176, 3400-A South Tryon St.
           </div>
           <div class="flex flex-wrap gap-3 mt-5">
-            <button onclick="setCatalogTab('signs')" class="px-5 py-2.5 rounded-xl font-black text-sm text-white shadow" style="background:${brand};color:#fff">Start an Order →</button>
+            <button onclick="setCatalogTab('signs')" class="px-5 py-2.5 rounded-xl font-black text-sm shadow" style="background:${brand};color:#fff">Start an Order →</button>
             <button onclick="setCatalogTab('packages')" class="px-5 py-2.5 rounded-xl font-black text-sm border border-slate-600 text-slate-300">Shop Packages</button>
           </div>
         </div>
@@ -3129,6 +3129,7 @@
       state.activeTab = tab;
       saveState();
       renderApp();
+      window.scrollTo({ top: 0 });
     }
 
     function setCategoryFilter(cat) {
