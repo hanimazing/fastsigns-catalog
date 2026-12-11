@@ -176,7 +176,7 @@
       activeUserId: null, // Starts logged out so external visitors hit the Sign-In gate
       activeCatalogId: null,
       catalogViewMode: "cards", // 'cards' | 'spread'
-      activeTab: "packages", // 'packages' | 'signs' | 'brand' | 'orders'
+      activeTab: "home", // 'home' | 'packages' | 'signs' | 'brand' | 'orders'
       searchQuery: "",
       categoryFilter: "All",
       cart: [],
@@ -2226,6 +2226,7 @@
       const user = state.users.find(u => u.id === userId);
       if (!user) return;
       state.activeUserId = user.id;
+      state.activeTab = "home";
       const accessible = getAccessibleCatalogs(user);
       if (isMasterAdmin(user) || isViewOnlyStaff(user)) {
         state.activeCatalogId = null;
@@ -2267,7 +2268,7 @@
         return;
       }
       state.activeCatalogId = catalogId;
-      state.activeTab = "packages";
+      state.activeTab = "home";
       saveState();
       renderApp();
     }
@@ -2577,6 +2578,131 @@
     // =========================================================================
     // 9. LAYER 2 & 3: CLIENT CATALOG BOOK STOREFRONT
     // =========================================================================
+
+    function renderGenericBrandStandards(catalog) {
+      return `
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4">
+          <h2 class="text-lg font-black text-white">${escapeHtml(catalog.name)} Brand Standards</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+              <div class="h-16" style="background-color:${catalog.accentColor || '#dc2626'}"></div>
+              <div class="p-4 text-xs"><div class="font-black text-white text-sm">Primary Brand Color</div>
+              <div class="font-mono text-slate-300">${escapeHtml(catalog.accentColor || '')}</div></div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+              <div class="h-16" style="background-color:${catalog.secondaryColor || '#b45309'}"></div>
+              <div class="p-4 text-xs"><div class="font-black text-white text-sm">Secondary Brand Color</div>
+              <div class="font-mono text-slate-300">${escapeHtml(catalog.secondaryColor || '')}</div></div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-300">${escapeHtml(catalog.standardNotes || '')}</p>
+          <p class="text-xs text-slate-400">Full brand standards for this catalog are being added. Questions on artwork or colors: Hannah Ewing, hannah.ewing@fastsigns.com, (980) 383-0719.</p>
+        </div>`;
+    }
+
+    function renderCatalogLanding(catalog, catOrders, pendingCount) {
+      const brand = catalog.accentColor || "#dc2626";
+      const brand2 = catalog.secondaryColor || "#b45309";
+      const imgs = catalog.signs.filter(x => x.customImage).slice(0, 4);
+      const cats = [...new Set(catalog.signs.map(x => x.category))];
+      const isAMK = catalog.id === "cat-amking";
+      const heroTitle = isAMK ? "Design. Build. Better. — On Every Jobsite." : `${escapeHtml(catalog.name)} Signage, Made Simple.`;
+      const heroSub = isAMK
+        ? "Your standardized jobsite, safety, and facility signage — built to the 2023 A M King Toolbox standards (pages 58–67) and produced locally by FASTSIGNS of Charlotte."
+        : escapeHtml(catalog.tagline || "Standardized signage for your locations, produced by FASTSIGNS of Charlotte.");
+      const steps = [
+        ["1", "Browse the catalog", "Pick a sign package for a full jobsite, or individual signs for one-off needs. Every item shows sizes, materials, and pricing up front."],
+        ["2", "Configure your sign", "Choose size and material, add options like grommets, pre-drilled holes, or an install kit, and enter any custom copy (jobsite name, directional text, etc.)."],
+        ["3", "Add to cart & check out", "Enter your project name, PO number, delivery address, and whether installation is needed. Review everything before submitting."],
+        ["4", "Approval", catalog.approverEmail ? `Your order routes to your approver (${escapeHtml(catalog.approverEmail)}) for sign-off before production begins.` : "Your order routes to your designated approver for sign-off before production begins."],
+        ["5", "Production & delivery", "Once approved, FASTSIGNS Charlotte produces your signs to brand standard and delivers to your site — or installs them, if you selected installation."],
+        ["6", "Track it here", "Check the Orders & Approvals tab any time to see order status. Questions at any step: Hannah Ewing, (980) 383-0719."]
+      ];
+      return `
+      <div class="space-y-6">
+        <!-- HERO / FLYER BANNER -->
+        <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-700">
+          <div class="p-8 sm:p-10 text-white" style="background:linear-gradient(120deg, ${brand} 0%, ${brand} 55%, ${brand2} 130%)">
+            <div class="text-[11px] font-black uppercase tracking-[0.2em] opacity-90">${escapeHtml(catalog.industry || "")}</div>
+            <h2 class="text-3xl sm:text-4xl font-black mt-2 leading-tight" style="color:#fff">${heroTitle}</h2>
+            <p class="mt-3 max-w-2xl text-sm sm:text-base" style="color:rgba(255,255,255,.92)">${heroSub}</p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <button onclick="setCatalogTab('signs')" class="px-5 py-2.5 rounded-xl font-black text-sm shadow" style="background:#fff;color:${brand}">🪧 Browse the Catalog →</button>
+              <button onclick="setCatalogTab('packages')" class="px-5 py-2.5 rounded-xl font-black text-sm border-2" style="border-color:rgba(255,255,255,.85);color:#fff;background:transparent">📦 Sign Packages</button>
+              <button onclick="setCatalogTab('brand')" class="px-5 py-2.5 rounded-xl font-black text-sm border-2" style="border-color:rgba(255,255,255,.85);color:#fff;background:transparent">🎨 Brand Standards</button>
+            </div>
+            <div class="flex flex-wrap gap-6 mt-7 text-sm font-bold" style="color:#fff">
+              <span>${catalog.signs.length} sign types</span><span>${catalog.packages.length} packages</span>
+              <span>${cats.length} categories</span>${pendingCount ? `<span>⏳ ${pendingCount} order(s) awaiting approval</span>` : ""}
+            </div>
+          </div>
+          ${imgs.length ? `<div class="grid grid-cols-2 md:grid-cols-4 bg-white">
+            ${imgs.map(x => `<div class="h-36 sm:h-44 flex items-center justify-center p-3 border-r border-slate-200 last:border-r-0 bg-white">
+              <img src="${x.customImage}" alt="${escapeHtml(x.name)}" class="max-h-full max-w-full object-contain" loading="lazy" /></div>`).join("")}
+          </div>` : ""}
+        </div>
+
+        <!-- MAIN MENU CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <button onclick="setCatalogTab('signs')" class="text-left bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow hover:shadow-lg transition">
+            <div class="text-3xl">🪧</div><div class="font-black text-white text-lg mt-2">Sign Catalog</div>
+            <p class="text-xs text-slate-400 mt-1">Browse all ${catalog.signs.length} individual signs by category — ${escapeHtml(cats.slice(0,4).join(", "))}${cats.length>4?", and more":""}. Configure size, material, and options, then add to cart.</p>
+            <div class="font-black text-sm mt-3" style="color:${brand}">Open catalog →</div>
+          </button>
+          <button onclick="setCatalogTab('brand')" class="text-left bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow hover:shadow-lg transition">
+            <div class="text-3xl">🎨</div><div class="font-black text-white text-lg mt-2">Brand Standards</div>
+            <p class="text-xs text-slate-400 mt-1">${isAMK ? "Official colors with PMS/CMYK/RGB values, logo rules, typography, and mandatory terminology from the 2023 Toolbox — so every sign matches your brand exactly." : "Your official brand colors and signage standards, so every sign matches your brand exactly."}</p>
+            <div class="font-black text-sm mt-3" style="color:${brand2}">View standards →</div>
+          </button>
+          <button onclick="setCatalogTab('orders')" class="text-left bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow hover:shadow-lg transition">
+            <div class="text-3xl">📬</div><div class="font-black text-white text-lg mt-2">Orders &amp; Approvals</div>
+            <p class="text-xs text-slate-400 mt-1">${catOrders.length} order(s) on file${pendingCount ? `, ${pendingCount} awaiting approval` : ""}. Track status from submission through delivery.</p>
+            <div class="font-black text-sm mt-3" style="color:${brand}">Check orders →</div>
+          </button>
+        </div>
+
+        <!-- BRAND SNAPSHOT -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-white text-lg">Your Brand, On Every Sign</h3>
+            <button onclick="setCatalogTab('brand')" class="text-xs font-black" style="color:${brand}">Full brand standards →</button>
+          </div>
+          ${isAMK ? `<div class="flex flex-wrap gap-2 mt-4">
+            ${AMK_BRAND_STANDARDS.primaryColors.concat(AMK_BRAND_STANDARDS.secondaryColors.slice(0,5)).map(c =>
+              `<span class="flex items-center gap-2 text-xs font-bold text-slate-300 border border-slate-700 rounded-full pl-1 pr-3 py-1">
+                 <span class="w-5 h-5 rounded-full border border-slate-300" style="background:${c.hex}"></span>${c.name} · ${c.pms}</span>`).join("")}
+          </div>
+          <p class="text-xs text-slate-400 mt-4">Logo in Black + Sandstone (PMS 7529), all black, or reversed white only · Franklin Gothic headlines · “Jobsite” and “Sitework” are one word · new custom artwork is directed by Sarah Smith.</p>`
+          : `<div class="flex flex-wrap gap-2 mt-4">
+              <span class="flex items-center gap-2 text-xs font-bold text-slate-300 border border-slate-700 rounded-full pl-1 pr-3 py-1"><span class="w-5 h-5 rounded-full border border-slate-300" style="background:${brand}"></span>Primary ${brand}</span>
+              <span class="flex items-center gap-2 text-xs font-bold text-slate-300 border border-slate-700 rounded-full pl-1 pr-3 py-1"><span class="w-5 h-5 rounded-full border border-slate-300" style="background:${brand2}"></span>Secondary ${brand2}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-4">${escapeHtml(catalog.standardNotes || "")}</p>`}
+        </div>
+
+        <!-- HOW TO ORDER -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6">
+          <h3 class="font-black text-white text-lg">How to Order</h3>
+          <p class="text-xs text-slate-400 mt-1">Ordering through this portal takes a few minutes. Here's the whole process:</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+            ${steps.map(st => `<div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center font-black text-white" style="background:${brand};color:#fff">${st[0]}</div>
+              <div class="font-black text-white mt-2 text-sm">${st[1]}</div>
+              <p class="text-xs text-slate-400 mt-1">${st[2]}</p></div>`).join("")}
+          </div>
+          <div class="mt-5 rounded-xl p-4 text-xs" style="background:${brand}14;border:1px solid ${brand}55;color:#334155">
+            <strong>Good to know:</strong> ${escapeHtml(catalog.standardNotes || "All signage is produced to your approved brand standards by FASTSIGNS of Charlotte.")}
+            ${catalog.approverEmail ? ` Orders are approved by <strong>${escapeHtml(catalog.approverEmail)}</strong> before production.` : ""}
+            Need something custom or not in the catalog? Contact Hannah Ewing — hannah.ewing@fastsigns.com · (980) 383-0719 · FASTSIGNS of Charlotte #176, 3400-A South Tryon St.
+          </div>
+          <div class="flex flex-wrap gap-3 mt-5">
+            <button onclick="setCatalogTab('signs')" class="px-5 py-2.5 rounded-xl font-black text-sm text-white shadow" style="background:${brand};color:#fff">Start an Order →</button>
+            <button onclick="setCatalogTab('packages')" class="px-5 py-2.5 rounded-xl font-black text-sm border border-slate-600 text-slate-300">Shop Packages</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
     function renderCatalogBookView(catalog) {
       const user = getActiveUser();
       const canEdit = canEditCatalog(user);
@@ -2667,23 +2793,27 @@
 
             <!-- Navigation Tabs -->
             <div class="px-6 bg-slate-950/60 border-t border-slate-800 flex flex-wrap items-center gap-2 py-2.5">
+              <button onclick="setCatalogTab('home')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'home' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
+                🏠 Main Menu
+              </button>
               <button onclick="setCatalogTab('packages')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'packages' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
                 📦 Sign Packages (${catalog.packages.length})
               </button>
               <button onclick="setCatalogTab('signs')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'signs' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
                 🪧 Individual Signs (${catalog.signs.length})
               </button>
-              ${catalog.id === "cat-amking" ? `
-                <button onclick="setCatalogTab('brand')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'brand' ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-800'}">
-                  🎨 2023 Brand Standards &amp; PMS Colors
-                </button>
-              ` : ""}
+              <button onclick="setCatalogTab('brand')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'brand' ? 'bg-amber-500 text-slate-950' : 'text-amber-300 hover:bg-slate-800'}">
+                🎨 ${catalog.id === "cat-amking" ? "2023 Brand Standards &amp; PMS Colors" : "Brand Standards"}
+              </button>
               <button onclick="setCatalogTab('orders')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${state.activeTab === 'orders' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
                 📬 Orders &amp; Approvals (${catOrders.length}${pendingCount ? ` • ${pendingCount} Pending` : ""})
               </button>
             </div>
           </div>
 
+
+          <!-- TAB 0: LANDING PAGE / MAIN MENU -->
+          ${state.activeTab === "home" ? renderCatalogLanding(catalog, catOrders, pendingCount) : ""}
           <!-- TAB 1: SIGN PACKAGES -->
           ${state.activeTab === "packages" ? `
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -2843,6 +2973,7 @@
           ` : ""}
 
           <!-- TAB 3: 2023 A M KING BRAND STANDARDS & PMS COLORS -->
+          ${state.activeTab === "brand" && catalog.id !== "cat-amking" ? renderGenericBrandStandards(catalog) : ""}
           ${state.activeTab === "brand" && catalog.id === "cat-amking" ? `
             <div class="space-y-6">
               <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4">
