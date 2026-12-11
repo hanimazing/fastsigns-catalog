@@ -1574,7 +1574,19 @@
         const { data: row, error } = await cloudClient.from("catalog_state").select("data,updated_at").eq("id", "main").maybeSingle();
         if (error) { cloudStatus("☁ Cloud load failed — this device only"); console.warn(error); return; }
         if (row && row.data) {
+          // Session is per-browser: cloud state must not restore whoever
+          // was last active (it would undo ?signin=1 links and auto-log
+          // this browser in as that user). Preserve this browser's
+          // session fields across the cloud load.
+          const session = {
+            activeUserId: state.activeUserId,
+            activeCatalogId: state.activeCatalogId,
+            activeTab: state.activeTab
+          };
           state = normalizeState(row.data);
+          state.activeUserId = session.activeUserId;
+          state.activeCatalogId = session.activeCatalogId;
+          state.activeTab = session.activeTab;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderApp();
           cloudStatus("☁ Cloud catalog loaded ✓");
